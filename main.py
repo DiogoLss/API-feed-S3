@@ -1,29 +1,26 @@
-import requests, polars as pl
+import requests, json
 
-def get_data_allpages():
+def save_json(data,table):
+    from datetime import datetime
+    time = datetime.now().strftime("%d-%m-%Y-%H-%M-%S")
+    path = f'./data/{table}/{time}.json'
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def get_data_allpages(table):
     loop = True
     n = 1
-    data = []
     while loop:
         try:
             print(n)
-            page = requests.get(f'https://rickandmortyapi.com/api/character/?page={n}').json()
-            raise_exp = page['results']
-            data.append(page)
+            data = requests.get(f'https://rickandmortyapi.com/api/{table}/?page={n}').json()
+            raise_exp = data['results']
+            save_json(data,table)
             n = n + 1
         except:
             loop = False
-    return data
 
-def save_to_folder(data,path):
-    from datetime import datetime
-    time = datetime.now().strftime("%d-%m-%Y-%H-%M-%S")
-    path = f'./data/{path}/{time}.parquet'
-    df = pl.DataFrame(data)
-    df.write_parquet(path,compression='snappy',)
-
-data = get_data_allpages()
-save_to_folder(data,'characters')
+data = get_data_allpages('character')
 
 # page = requests.get(f'https://rickandmortyapi.com/api/character/?page=67').json()
 # print(page)
